@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <title>APCS 裝飲料模擬器 (o711)</title>
+    <style>
+        body { font-family: sans-serif; line-height: 1.6; max-width: 600px; margin: 20px auto; padding: 20px; background-color: #f4f4f9; }
+        .container { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        h1 { color: #2c3e50; font-size: 1.5rem; }
+        .input-group { margin-bottom: 15px; }
+        label { display: block; font-weight: bold; margin-bottom: 5px; }
+        input { width: 100%; padding: 8px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; }
+        button { background-color: #3498db; color: white; border: none; padding: 10px 15px; border-radius: 4px; cursor: pointer; font-size: 1rem; }
+        button:hover { background-color: #2980b9; }
+        #result { margin-top: 20px; padding: 15px; border-left: 5px solid #3498db; background: #eaf2f8; display: none; }
+        .formula { font-size: 0.9rem; color: #666; margin-top: 5px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>o711. 裝飲料 模擬計算機</h1>
+    
+    <div class="input-group">
+        <label>1. 倒飲料次數 (n):</label>
+        <input type="number" id="n_val" value="1" min="1" max="10">
+    </div>
+
+    <div class="input-group">
+        <label>2. 杯子參數 (w1, w2, h1, h2):</label>
+        <div style="display: flex; gap: 10px;">
+            <input type="number" id="w1" placeholder="w1" title="下方底寬">
+            <input type="number" id="w2" placeholder="w2" title="上方底寬">
+            <input type="number" id="h1" placeholder="h1" title="下方高">
+            <input type="number" id="h2" placeholder="h2" title="上方高">
+        </div>
+        <p class="formula">下方容量 = w1² × h1 | 上方容量 = w2² × h2</p>
+    </div>
+
+    <div class="input-group">
+        <label>3. 每次倒入的容量 (以空格隔開):</label>
+        <input type="text" id="volumes" placeholder="例如: 100 200 50">
+    </div>
+
+    <button onclick="calculateMaxRise()">計算最大水位上升量</button>
+
+    <div id="result">
+        <strong>計算結果：</strong>
+        <p id="output_text"></p>
+    </div>
+</div>
+
+<script>
+function calculateMaxRise() {
+    const w1 = parseInt(document.getElementById('w1').value);
+    const w2 = parseInt(document.getElementById('w2').value);
+    const h1 = parseInt(document.getElementById('h1').value);
+    const h2 = parseInt(document.getElementById('h2').value);
+    const vInputs = document.getElementById('volumes').value.trim().split(/\s+/).map(Number);
+    const n = parseInt(document.getElementById('n_val').value);
+
+    if (isNaN(w1) || isNaN(w2) || isNaN(h1) || isNaN(h2) || vInputs.length === 0) {
+        alert("請輸入完整的杯子參數與容量。");
+        return;
+    }
+
+    let currentTotalV = 0;
+    let currentHeight = 0;
+    let maxRise = 0;
+    const v1_max = w1 * w1 * h1;
+    const v2_max = w2 * w2 * h2;
+    const total_capacity = v1_max + v2_max;
+
+    // 只取前 n 次
+    const volumes = vInputs.slice(0, n);
+
+    volumes.forEach(v => {
+        let oldHeight = currentHeight;
+        currentTotalV += v;
+        
+        // 杯子滿了水位就不再上升
+        if (currentTotalV > total_capacity) currentTotalV = total_capacity;
+
+        let newHeight = 0;
+        if (currentTotalV <= v1_max) {
+            newHeight = currentTotalV / (w1 * w1);
+        } else {
+            newHeight = h1 + (currentTotalV - v1_max) / (w2 * w2);
+        }
+
+        let rise = newHeight - oldHeight;
+        if (rise > maxRise) maxRise = rise;
+        currentHeight = newHeight;
+    });
+
+    const resDiv = document.getElementById('result');
+    const outP = document.getElementById('output_text');
+    resDiv.style.display = 'block';
+    outP.innerText = "這 " + volumes.length + " 次倒水中，上升變化量最大的高度為: " + Math.round(maxRise) + " cm";
+}
+</script>
+
+</body>
+</html>
